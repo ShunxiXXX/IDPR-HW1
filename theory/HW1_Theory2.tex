@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+
+\title{Homework 1 -- Theory, Question 2}
+\author{Name 1 (ID) \and Name 2 (ID)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{2. Bit allocation of a two-dimensional signal}
+
+Throughout, $\varphi(x,y) = \exp\!\left(-\frac{2x+3y}{\epsilon}\right)$ on $[0,1]^2$, with $\epsilon > 0$.
+
+%--------------------------------------------------------------------
+\subsection*{(a)}
+
+\paragraph{The model.}
+We split $[0,1]^2$ into $N_x \times N_y$ equal cells and store one value per cell with $b$ bits,
+using a uniform quantizer with $k = 2^b$ levels.
+The total error is the sampling error plus the quantization error (Tutorial 4).
+For many cells and many levels (high resolution), it is approximated by
+\[
+D(N_x, N_y, b) \approx \frac{1}{12}\left( \frac{C_s^{(x)}}{N_x^2} + \frac{C_s^{(y)}}{N_y^2} + \frac{C_q}{2^{2b}} \right).
+\]
+So the signal enters the bit-allocation problem only through three numbers:
+\begin{itemize}
+  \item $C_s^{(x)} = \iint_{[0,1]^2} \left(\frac{\partial \varphi}{\partial x}\right)^2 dx\,dy$,
+  the derivative energy along $x$ (how fast $\varphi$ changes in the $x$ direction);
+  \item $C_s^{(y)} = \iint_{[0,1]^2} \left(\frac{\partial \varphi}{\partial y}\right)^2 dx\,dy$,
+  the derivative energy along $y$;
+  \item $C_q = (\varphi_H - \varphi_L)^2$, where $[\varphi_L, \varphi_H]$ is the range of values of $\varphi$.
+\end{itemize}
+
+\paragraph{Range of values.}
+On $[0,1]^2$ we have $0 \le 2x+3y \le 5$, and $\varphi$ is decreasing in both $x$ and $y$. So
+\[
+\varphi_H = \varphi(0,0) = 1, \qquad \varphi_L = \varphi(1,1) = e^{-5/\epsilon}, \qquad
+C_q = \left(1 - e^{-5/\epsilon}\right)^2 .
+\]
+
+\paragraph{Derivative energies.}
+By the chain rule,
+\[
+\frac{\partial \varphi}{\partial x} = -\frac{2}{\epsilon}\,\varphi, \qquad
+\frac{\partial \varphi}{\partial y} = -\frac{3}{\epsilon}\,\varphi .
+\]
+The function $\varphi^2 = e^{-4x/\epsilon}\, e^{-6y/\epsilon}$ is a product of a function of $x$ and a function of $y$,
+so its integral over the square is a product of two 1D integrals.
+Using $\int_0^1 e^{-ax}\,dx = (1-e^{-a})/a$, we get
+\[
+\begin{aligned}
+\iint_{[0,1]^2} \varphi^2\, dx\,dy
+&= \int_0^1 e^{-4x/\epsilon}\, dx \cdot \int_0^1 e^{-6y/\epsilon}\, dy \\
+&= \frac{\epsilon}{4}\left(1-e^{-4/\epsilon}\right) \cdot \frac{\epsilon}{6}\left(1-e^{-6/\epsilon}\right)
+= \frac{\epsilon^2}{24}\, K,
+\end{aligned}
+\]
+where $K = \left(1-e^{-4/\epsilon}\right)\left(1-e^{-6/\epsilon}\right)$. Therefore
+\[
+C_s^{(x)} = \frac{4}{\epsilon^2}\cdot\frac{\epsilon^2}{24}\,K = \frac{K}{6}, \qquad
+C_s^{(y)} = \frac{9}{\epsilon^2}\cdot\frac{\epsilon^2}{24}\,K = \frac{3K}{8}.
+\]
+
+\paragraph{Remarks.}
+$C_s^{(y)}/C_s^{(x)} = 9/4$, so $\varphi$ changes faster along $y$ than along $x$.
+For small $\epsilon$ we have $K \approx 1$, so $C_s^{(x)} \approx 1/6$, $C_s^{(y)} \approx 3/8$ and $C_q \approx 1$.
+(The model needs cells that are smaller than the scale on which $\varphi$ changes, i.e.\ $N_x, N_y \gg 1/\epsilon$.
+This is the high-resolution assumption of the question.)
+
+%--------------------------------------------------------------------
+\subsection*{(b)}
+
+\paragraph{The problem.}
+With the continuous relaxation ($N_x, N_y, b$ are positive real numbers), the basic bit-allocation problem is
+\[
+\begin{aligned}
+\min_{N_x, N_y, b > 0} \quad & D(N_x,N_y,b) = \frac{1}{12}\left( \frac{K}{6N_x^2} + \frac{3K}{8N_y^2}
++ \left(1-e^{-5/\epsilon}\right)^2 2^{-2b} \right) \\
+\text{subject to} \quad & N_x N_y\, b \le B .
+\end{aligned}
+\]
+
+\paragraph{Solution.}
+We solve it for general $C_s^{(x)}, C_s^{(y)}, C_q > 0$, since we also need the solution in (c).
+
+\emph{Step 1: the budget is fully used.}
+If $N_x N_y b < B$, we can increase $N_x$ a little.
+This keeps the constraint and strictly decreases $D$.
+So at the optimum $N_x N_y b = B$.
+
+\emph{Step 2: the split between $x$ and $y$.}
+Fix $b$. Then the number of cells $P = N_x N_y = B/b$ is fixed.
+The product of the two sampling terms is
+\[
+\frac{C_s^{(x)}}{N_x^2}\cdot\frac{C_s^{(y)}}{N_y^2} = \frac{C_s^{(x)}\, C_s^{(y)}}{P^2},
+\]
+which does not depend on the split.
+For $a, c > 0$ we have $a + c \ge 2\sqrt{ac}$, with equality if and only if $a = c$
+(because $(\sqrt a - \sqrt c)^2 \ge 0$).
+So the sampling error is smallest when the two terms are equal:
+\[
+\frac{C_s^{(x)}}{N_x^2} = \frac{C_s^{(y)}}{N_y^2}
+\quad\Longleftrightarrow\quad
+\frac{N_x}{N_y} = \sqrt{\frac{C_s^{(x)}}{C_s^{(y)}}} .
+\]
+Together with $N_x N_y = P$, this gives
+\[
+N_x = \sqrt{P\sqrt{C_s^{(x)}/C_s^{(y)}}}, \qquad N_y = \sqrt{P\sqrt{C_s^{(y)}/C_s^{(x)}}},
+\]
+and the sampling error becomes $\frac{1}{12}\cdot\frac{2G}{P} = \frac{1}{12}\cdot\frac{2G\,b}{B}$,
+where $G = \sqrt{C_s^{(x)} C_s^{(y)}}$.
+
+\emph{Step 3: the number of bits.}
+Now $D$ depends only on $b$:
+\[
+12\, D(b) = \frac{2G}{B}\, b + C_q\, 2^{-2b}.
+\]
+Using $\frac{d}{db}\, 2^{-2b} = -2\ln 2 \cdot 2^{-2b}$, we get
+\[
+12\, D'(b) = \frac{2G}{B} - 2\ln 2 \; C_q\, 2^{-2b} = 0
+\quad\Longrightarrow\quad
+b^* = \frac{1}{2}\log_2\!\left( \frac{B\, C_q \ln 2}{\sqrt{C_s^{(x)} C_s^{(y)}}} \right).
+\]
+Since $12\, D''(b) = (2\ln 2)^2\, C_q\, 2^{-2b} > 0$, this is the minimum.
+(We need $B\, C_q \ln 2 > G$ so that $b^* > 0$. This holds for a large budget.)
+Then $N_x^*$ and $N_y^*$ follow from Step 2 with $P = B/b^*$.
+
+\paragraph{Result for $\varphi$.}
+Here $C_s^{(x)}/C_s^{(y)} = 4/9$ and $\sqrt{C_s^{(x)} C_s^{(y)}} = \sqrt{3K^2/48} = K/4$. So
+\[
+\frac{N_x^*}{N_y^*} = \frac{2}{3}, \qquad
+b^* = \frac{1}{2}\log_2\!\left( \frac{4B\ln 2 \,\left(1-e^{-5/\epsilon}\right)^2}{K} \right),
+\]
+\[
+N_x^* = \sqrt{\frac{2B}{3b^*}}, \qquad N_y^* = \sqrt{\frac{3B}{2b^*}} .
+\]
+The $y$ direction gets more samples, because $\varphi$ changes faster along $y$.
+For a real design, these values are rounded to integers and checked, as in Tutorial 4.
+
+%--------------------------------------------------------------------
+\subsection*{(c)}
+
+\paragraph{Properties of $\psi$.}
+As in (a), $0 \le x+y \le 2$ and $\psi$ is decreasing in $x$ and $y$, so $\psi_H = 1$ and $\psi_L = e^{-2/\epsilon}$.
+Also $\frac{\partial\psi}{\partial x} = \frac{\partial\psi}{\partial y} = -\frac{1}{\epsilon}\,\psi$, and
+\[
+\iint_{[0,1]^2}\psi^2\,dx\,dy = \left(\int_0^1 e^{-2t/\epsilon}\,dt\right)^2 = \frac{\epsilon^2}{4}\,L,
+\qquad L = \left(1-e^{-2/\epsilon}\right)^2 .
+\]
+Hence
+\[
+C_s^{\prime(x)} = C_s^{\prime(y)} = \frac{L}{4}, \qquad C_q' = L .
+\]
+
+\paragraph{Optimal allocation for $\psi$.}
+By (b), $N_x'/N_y' = 1$ and $\sqrt{C_s^{\prime(x)} C_s^{\prime(y)}} = L/4$, so
+\[
+b' = \frac{1}{2}\log_2\!\left(\frac{B\, L \ln 2}{L/4}\right) = \frac{1}{2}\log_2(4B\ln 2), \qquad
+N_x' = N_y' = \sqrt{\frac{B}{b'}} .
+\]
+The factor $L$ cancels, so this allocation does not depend on $\epsilon$.
+
+\paragraph{Comparing $N_x$ and $N_x'$.}
+From (b), $N_x = \sqrt{2B/(3b)}$, where $b = b^*$ is the optimal number of bits for $\varphi$. So
+\[
+\frac{N_x}{N_x'} = \sqrt{\frac{2}{3}\cdot\frac{b'}{b}} .
+\]
+We have $b - b' = \frac{1}{2}\log_2 R$ with
+$R = \dfrac{\left(1-e^{-5/\epsilon}\right)^2}{\left(1-e^{-4/\epsilon}\right)\left(1-e^{-6/\epsilon}\right)}$.
+With $a = e^{-1/\epsilon} \in (0,1)$,
+\[
+(1-a^5)^2 - (1-a^4)(1-a^6) = a^4 - 2a^5 + a^6 = a^4(1-a)^2 \ge 0,
+\]
+so $R \ge 1$ and $b \ge b'$.
+Also $R \to 1$ as $\epsilon \to 0$, and in practice $R$ is very close to 1 (for $\epsilon = 1$, $b - b' \approx 0.005$).
+Hence
+\[
+N_x \le \sqrt{2/3}\; N_x' \approx 0.82\, N_x', \qquad N_y \approx \sqrt{3/2}\; N_y' \approx 1.22\, N_y' .
+\]
+For example, for $\epsilon = 0.1$ and $B = 10^5$:
+$\varphi$ gives $b \approx 9.04$, $N_x \approx 85.9$, $N_y \approx 128.8$,
+and $\psi$ gives $b' \approx 9.04$, $N_x' = N_y' \approx 105.2$.
+
+\paragraph{Comment.}
+\begin{itemize}
+  \item The number of bits per sample and the total number of cells are almost the same for both signals
+  ($b \approx b'$ and $N_x N_y = B/b \approx N_x' N_y'$).
+  Only the split of the cells between the two directions changes.
+  \item The split depends on the ratio $C_s^{(x)}/C_s^{(y)}$, that is, on how fast the signal changes along $x$
+  compared to $y$.
+  $\psi$ is symmetric in $x$ and $y$, so $N_x' = N_y'$ and the cells are square.
+  $\varphi$ changes faster along $y$, so it gets more rows and fewer columns ($N_x/N_y = 2/3$).
+  Its cells (of size $\Delta x = 1/N_x$ by $\Delta y = 1/N_y$) are wider than they are tall: $\Delta x/\Delta y = 3/2$.
+  This agrees with Tutorial 4: more vertical variation favors higher resolution along $y$.
+  \item $\varphi$ is steeper than $\psi$ in both directions, but still $N_x < N_x'$.
+  With a fixed budget, what matters is the variation in one direction relative to the other,
+  not the absolute steepness.
+  More generally, for $\exp(-(\alpha x + \beta y)/\epsilon)$ with small $\epsilon$,
+  $C_s^{(x)} \approx \alpha/(4\beta)$ and $C_s^{(y)} \approx \beta/(4\alpha)$.
+  Their product ($\approx 1/16$) does not depend on $\alpha$ and $\beta$, so $b$ and $N_x N_y$ stay the same,
+  and only the ratio $N_x/N_y = \alpha/\beta$ changes.
+\end{itemize}
+
+\end{document}

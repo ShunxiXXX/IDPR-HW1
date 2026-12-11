@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+
+\title{Homework 1 -- Theory, Question 1}
+\author{Name 1 (ID) \and Name 2 (ID)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{1. Solving the $L^p$ problem using the $L^2$ solution}
+
+\paragraph{Notation.}
+Let $\Delta = 1/N$. We take $I_i = [(i-1)\Delta,\, i\Delta)$ for $i < N$ and $I_N = [(N-1)\Delta,\, 1]$.
+The intervals are disjoint and their union is $[0,1]$.
+(The endpoints have zero length, so this choice does not change any integral.)
+A function $\hat f$ that is constant on each interval is given by $N$ numbers:
+$\hat f(x) = \hat f_i$ for $x \in I_i$.
+We write $|f(x)| \le M$ on $[0,1]$ and $W_i = \int_{I_i} w(x)\,dx$.
+Since $w > 0$, we have $W_i > 0$.
+
+%--------------------------------------------------------------------
+\subsection*{(a)}
+When $w$ is constant, it does not change the minimizer, so we get the results of the lectures.
+For $x \in I_i$:
+\begin{itemize}
+  \item $p = 2$: the local mean, $\displaystyle \hat f_2(x) = \frac{1}{\Delta}\int_{I_i} f(t)\,dt$.
+  \item $p = 1$: a local median, $\hat f_1(x) = m_i$, where $m_i$ satisfies
+  $\bigl|\{t \in I_i : f(t) < m_i\}\bigr| = \bigl|\{t \in I_i : f(t) > m_i\}\bigr|$
+  (here $|\cdot|$ is the length of a set).
+\end{itemize}
+
+%--------------------------------------------------------------------
+\subsection*{(b)}
+By part (d), we can minimize the error on each interval separately.
+Fix $i$. The error on $I_i$ is
+\[
+E_i^2(\hat f_i) = \int_{I_i} \bigl(f(x) - \hat f_i\bigr)^2 w(x)\,dx
+= \int_{I_i} f^2 w\,dx \;-\; 2\hat f_i \int_{I_i} f w\,dx \;+\; \hat f_i^{\,2}\, W_i .
+\]
+All integrals are finite because $f$ is bounded and $w$ is integrable.
+This is a quadratic function of $\hat f_i$ with leading coefficient $W_i > 0$.
+Setting the derivative to zero,
+\[
+\frac{\partial E_i^2}{\partial \hat f_i} = -2\int_{I_i} f(x)\, w(x)\,dx + 2\hat f_i W_i = 0 ,
+\]
+we get
+\[
+\hat f_2(x) = \frac{\int_{I_i} f(t)\, w(t)\,dt}{\int_{I_i} w(t)\,dt}, \qquad x \in I_i .
+\]
+The second derivative is $2W_i > 0$, so this is the unique minimum.
+So $\hat f_2$ is the \emph{weighted local mean} of $f$.
+For constant $w$ it is the local mean from (a).
+
+%--------------------------------------------------------------------
+\subsection*{(c)}
+Again by part (d), we fix $i$ and minimize
+\[
+E_i^1(\hat f_i) = \int_{I_i} \bigl|f(x) - \hat f_i\bigr|\, w(x)\,dx .
+\]
+This function is convex in $\hat f_i$, since $|\cdot|$ is convex and $w > 0$.
+For a value $c$, let
+\[
+L_i(c) = \{x \in I_i : f(x) < c\}, \qquad U_i(c) = \{x \in I_i : f(x) > c\}
+\]
+be the parts of $I_i$ where $f$ is below $c$ and above $c$.
+As in the lectures, we can formally write
+$\frac{\partial}{\partial \hat f_i} |f(x) - \hat f_i| = -\sign\bigl(f(x) - \hat f_i\bigr)$
+(where $f(x) \ne \hat f_i$). Then
+\[
+\frac{\partial E_i^1}{\partial \hat f_i}
+= -\int_{I_i} \sign\bigl(f(x) - \hat f_i\bigr)\, w(x)\,dx
+= \int_{L_i(\hat f_i)} w(x)\,dx \;-\; \int_{U_i(\hat f_i)} w(x)\,dx .
+\]
+So the derivative is the weight of $f$ below $\hat f_i$ minus the weight of $f$ above $\hat f_i$.
+When $\hat f_i$ increases, $L_i(\hat f_i)$ grows and $U_i(\hat f_i)$ shrinks, so the derivative is non-decreasing.
+Hence $E_i^1$ decreases while the weight below is smaller than the weight above, and increases after that.
+The minimum is where the two weights are equal:
+\[
+\hat f_1(x) = m_i \quad (x \in I_i), \qquad \text{where} \quad
+\int_{L_i(m_i)} w(x)\,dx = \int_{U_i(m_i)} w(x)\,dx .
+\]
+So $\hat f_1$ is a \emph{weighted local median} of $f$.
+For constant $w$ it is the local median from (a).
+
+\emph{Remark.} $m_i$ may not be unique.
+If $f = m_i$ on a set of positive length, the two weights may be different.
+Then the condition holds in the subgradient sense (as in Tutorial 3):
+there is $s \in [-1,1]$ such that
+$\int_{L_i(m_i)} w\,dx = \int_{U_i(m_i)} w\,dx + s\int_{\{x \in I_i :\, f(x) = m_i\}} w\,dx$.
+
+%--------------------------------------------------------------------
+\subsection*{(d)}
+Let $f_i$ and $\hat f_i$ be the restrictions of $f$ and $\hat f$ to $I_i$.
+On $I_i$, $\hat f$ is the constant $\hat f_i$. We define
+\[
+E_i^p(f_i, \hat f_i) = \int_{I_i} \bigl|f_i(x) - \hat f_i(x)\bigr|^p w(x)\,dx
+= \int_{I_i} \bigl|f(x) - \hat f_i\bigr|^p w(x)\,dx .
+\]
+It is finite, because $0 \le |f(x) - \hat f_i|^p\, w(x) \le (M + |\hat f_i|)^p\, w(x)$ and $w$ is integrable.
+
+\medskip
+\textbf{Step 1: the error is a sum.}
+The intervals $I_i$ are disjoint and their union is $[0,1]$.
+By additivity of the integral,
+\[
+E_p(f, \hat f) = \int_0^1 |f(x) - \hat f(x)|^p\, w(x)\,dx
+= \sum_{i=1}^{N} \int_{I_i} |f(x) - \hat f_i|^p\, w(x)\,dx
+= \sum_{i=1}^{N} E_i^p(f_i, \hat f_i).
+\]
+
+\textbf{Step 2: the minimization splits.}
+$f$ is fixed and $w$ does not depend on $\hat f$.
+So the $i$-th term depends only on the number $\hat f_i$, and we write it as $E_i^p(\hat f_i)$.
+Each $E_i^p$ is convex in $\hat f_i$ (since $|\cdot|^p$ is convex for $p \ge 1$ and $w > 0$), so it is continuous.
+Also, for $|\hat f_i| > M$ we have $E_i^p(\hat f_i) \ge (|\hat f_i| - M)^p\, W_i \to \infty$.
+So $E_i^p$ attains its minimum at some point $\hat f_i^*$.
+\begin{itemize}
+  \item ($\ge$) Let $\hat f$ be any piecewise-constant function.
+  For every $i$, $E_i^p(\hat f_i) \ge E_i^p(\hat f_i^*)$. Summing over $i$ gives
+  $E_p(f,\hat f) \ge \sum_{i} E_i^p(\hat f_i^*)$.
+  \item ($\le$) The function $\hat f^*$ with the values $\hat f_i^*$ is piecewise constant, and
+  $E_p(f, \hat f^*) = \sum_{i} E_i^p(\hat f_i^*)$.
+\end{itemize}
+Therefore
+\[
+\min_{\hat f} E_p(f, \hat f) = \sum_{i=1}^{N} \min_{\hat f_i \in \mathbb{R}} E_i^p(\hat f_i).
+\]
+Conversely, let $\hat f$ be optimal. If some $\hat f_j$ did not minimize $E_j^p$, we could change only $\hat f_j$
+and make $E_p$ smaller, which is a contradiction.
+So $\hat f$ is optimal if and only if each $\hat f_i$ minimizes $E_i^p$.
+The problem is $N$ independent problems, one for each interval.
+
+%--------------------------------------------------------------------
+\subsection*{(e)}
+Fix $i$. By (d), $\hat f_i$ is a single number.
+
+\paragraph{i.}
+Since $f_i(x) - \hat f_i(x) \ne 0$, we can define
+\[
+w_{f_i,\hat f_i}(x) = \bigl|f_i(x) - \hat f_i(x)\bigr|^{p-2} > 0 .
+\]
+Then
+\[
+w_{f_i,\hat f_i}(x)\,\bigl(f_i(x) - \hat f_i(x)\bigr)^2
+= |f_i(x) - \hat f_i(x)|^{p-2}\, |f_i(x) - \hat f_i(x)|^{2}
+= |f_i(x) - \hat f_i(x)|^{p} .
+\]
+For $p = 2$ we get $w_{f_i,\hat f_i} \equiv 1$, which is the usual $L^2$ case.
+
+\paragraph{ii.}
+We use (i) inside $E_i^p$:
+\[
+E_i^p(f_i, \hat f_i) = \int_{I_i} \bigl(f_i(x) - \hat f_i(x)\bigr)^2\, w'_{f_i,\hat f_i}(x)\,dx,
+\qquad
+w'_{f_i,\hat f_i}(x) = w(x)\, \bigl|f_i(x) - \hat f_i(x)\bigr|^{p-2} > 0 .
+\]
+So we need to solve
+\[
+\min_{\hat f_i \in \mathbb{R}} \int_{I_i} \bigl(f(x) - \hat f_i\bigr)^2\, w'_{f_i,\hat f_i}(x)\,dx .
+\]
+This looks like the weighted $L^2$ problem of (b), but the weight $w'_{f_i,\hat f_i}$ depends on $\hat f_i$.
+
+\paragraph{iii.}
+If the weight $w'$ did not depend on $\hat f_i$, this would be exactly problem (b) with $w$ replaced by $w'$.
+The cost would be a quadratic function of $\hat f_i$, and its unique minimizer would be given explicitly by
+\[
+\hat f_i = \frac{\int_{I_i} f(x)\, w'(x)\,dx}{\int_{I_i} w'(x)\,dx} ,
+\]
+which needs only two integrals.
+Here the weight depends on $\hat f_i$, so the cost is not quadratic.
+(It is still the original $L^p$ cost, only written in a different way.)
+If we set the derivative to zero, we get
+\[
+\frac{\partial E_i^p}{\partial \hat f_i}
+= -p \int_{I_i} \bigl(f(x) - \hat f_i\bigr)\, |f(x) - \hat f_i|^{p-2}\, w(x)\,dx
+= -p \int_{I_i} \bigl(f(x) - \hat f_i\bigr)\, w'_{f_i,\hat f_i}(x)\,dx = 0,
+\]
+that is,
+\[
+\hat f_i = \frac{\int_{I_i} f(x)\, w'_{f_i,\hat f_i}(x)\,dx}{\int_{I_i} w'_{f_i,\hat f_i}(x)\,dx} .
+\]
+The unknown $\hat f_i$ appears on both sides.
+This is an implicit equation, and in general it has no closed-form solution.
+
+\paragraph{iv.}
+For $1 \le p < 2$ the power $p-2$ is negative, so
+$w_{f_i,\hat f_i}(x) = 1 / |f_i(x) - \hat f_i(x)|^{2-p}$. This causes three problems:
+\begin{itemize}
+  \item It is not defined where $f_i(x) = \hat f_i(x)$ (division by zero).
+  This is the usual case, not a rare one: the optimal $\hat f_i$ lies in the range of $f$,
+  so for a continuous $f$ the equality $f(x) = \hat f_i$ does happen.
+  \item It is very large where $f_i(x)$ is close to $\hat f_i$.
+  Then $\int_{I_i} w'\,dx$ can be infinite, and the weighted mean is not defined.
+  For example, take $p = 1$, $f(x) = x$, $w \equiv 1$ on $I_i = [0,1]$ (that is, $N = 1$) and the current value $\hat f_i = 1/2$.
+  Then $\int_0^1 \frac{dx}{|x - 1/2|} = \infty$.
+  \item Even when the integrals are finite, a few points with huge weights dominate the average,
+  and the computation is numerically unstable.
+\end{itemize}
+The regularized weight $\tilde w_{f_i,\hat f_i} = \min\{1/\varepsilon,\, w_{f_i,\hat f_i}\}$ solves these problems.
+Since $|f_i(x) - \hat f_i| \le M + |\hat f_i|$, we have
+\[
+\min\bigl\{1/\varepsilon,\ (M + |\hat f_i|)^{p-2}\bigr\} \;\le\; \tilde w_{f_i,\hat f_i}(x) \;\le\; 1/\varepsilon .
+\]
+So $0 < \int_{I_i} w\,\tilde w_{f_i,\hat f_i}\,dx \le W_i/\varepsilon < \infty$, and the weighted $L^2$ step is always well defined.
+
+The price is small.
+Where $f_i(x) = \hat f_i$, we still have $\tilde w_{f_i,\hat f_i}\,(f_i - \hat f_i)^2 = 0 = |f_i - \hat f_i|^p$.
+The identity of (i) changes only where $0 < |f_i(x) - \hat f_i| < \varepsilon^{1/(2-p)}$.
+There $\tilde w_{f_i,\hat f_i}\,(f_i - \hat f_i)^2 = (f_i - \hat f_i)^2/\varepsilon$ is slightly smaller than $|f_i - \hat f_i|^p$,
+and both are tiny. This error goes to zero as $\varepsilon \to 0$.
+
+\paragraph{v.}
+In each iteration we compute the weight from the current value, keep it fixed,
+and solve a weighted $L^2$ problem with the formula of (b).
+Here $\hat f_i^{(k+1)}$ plays the role of $\hat f_i^{\text{next}}$.
+
+\begin{algorithm}[H]
+\caption{IRLS on one interval $I_i$}
+\label{alg:interval}
+\begin{algorithmic}[1]
+\Require $f, w$ on $I_i$; \ $1 \le p < 2$; \ $\varepsilon > 0$; \ tolerance $\tau > 0$; \ maximal number of iterations $K$
+\Ensure an approximation of $\argmin_{\hat f_i \in \mathbb{R}} E_i^p(f_i, \hat f_i)$
+\State $\hat f_i^{(0)} \gets \int_{I_i} f(x)\,w(x)\,dx \,\big/ \int_{I_i} w(x)\,dx$ \Comment{$L^2$ solution, part (b)}
+\For{$k = 0, 1, \dots, K-1$}
+  \State For $x \in I_i$: $\tilde w^{(k)}(x) \gets 1/\varepsilon$ if $f(x) = \hat f_i^{(k)}$,
+         otherwise $\tilde w^{(k)}(x) \gets \min\bigl\{1/\varepsilon,\ |f(x) - \hat f_i^{(k)}|^{p-2}\bigr\}$
+  \State ${w'}^{(k)}(x) \gets w(x)\,\tilde w^{(k)}(x)$ \Comment{the weight is now fixed}
+  \State $\hat f_i^{(k+1)} \gets \int_{I_i} f(x)\,{w'}^{(k)}(x)\,dx \,\big/ \int_{I_i} {w'}^{(k)}(x)\,dx$ \Comment{weighted $L^2$, part (b)}
+  \If{$|\hat f_i^{(k+1)} - \hat f_i^{(k)}| < \tau$}
+    \State \Return $\hat f_i^{(k+1)}$
+  \EndIf
+\EndFor
+\State \Return $\hat f_i^{(K)}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{itemize}
+  \item \textbf{Initialization.} We start from the $L^2$ solution of (b).
+  It is cheap, it is exact for $p = 2$, and it is a reasonable first guess.
+  The cost is convex, so the starting point mainly affects the speed.
+  \item \textbf{Stopping criterion.} We stop when $\hat f_i$ almost does not change
+  ($|\hat f_i^{(k+1)} - \hat f_i^{(k)}| < \tau$), or after $K$ iterations as a safeguard.
+  (Another option is to stop when the decrease of the true error $E_i^p$ is smaller than $\tau$.)
+  Note that $\tau$ and $\varepsilon$ are two different parameters.
+  \item \textbf{Why it makes sense.} If the iteration stops moving, then
+  $\hat f_i = \int_{I_i} f\, w'\,dx \,/ \int_{I_i} w'\,dx$, where the weight is computed from $\hat f_i$ itself.
+  Up to the small change caused by $\varepsilon$, this is the optimality condition found in (iii).
+\end{itemize}
+
+%--------------------------------------------------------------------
+\subsection*{(f)}
+By part (d), the full problem is $N$ independent problems, one for each interval.
+So we run Algorithm~\ref{alg:interval} on every interval and put the results together.
+
+\begin{algorithm}[H]
+\caption{IRLS for the weighted $L^p$ sampling problem}
+\begin{algorithmic}[1]
+\Require $f, w$ on $[0,1]$; \ $N$; \ $1 \le p < 2$; \ $\varepsilon > 0$; \ $\tau > 0$; \ $K$
+\Ensure a piecewise-constant $\hat f$ that approximately minimizes $E_p(f, \hat f)$
+\For{$i = 1, \dots, N$} \Comment{independent problems, part (d)}
+  \State $I_i \gets [(i-1)\Delta,\, i\Delta)$ \ (and $I_N \gets [(N-1)\Delta,\, 1]$)
+  \State $\hat f_i \gets$ output of Algorithm~\ref{alg:interval} with input $(f, w, I_i, p, \varepsilon, \tau, K)$
+\EndFor
+\State \Return $\hat f$, where $\hat f(x) = \hat f_i$ for $x \in I_i$
+\end{algorithmic}
+\end{algorithm}
+
+Every optimization step in this algorithm is a weighted $L^2$ problem with a fixed weight:
+the initialization uses the weight $w$, and each iteration uses the weight $w\,\tilde w$.
+By (b), each of them is solved in closed form by a weighted mean.
+All other steps only compute weights.
+So the algorithm uses only $L^2$ optimizations.
+The result is approximate for two reasons: the weights are capped at $1/\varepsilon$,
+and we stop after a finite number of iterations.
+
+As a check, if we run the same algorithm with $p = 2$ (and $\varepsilon < 1$), then $\tilde w \equiv 1$.
+The first iteration returns the initial value, and the algorithm stops at the solution of (b).
+
+%--------------------------------------------------------------------
+\subsection*{(g)}
+This is the \emph{Iteratively Reweighted Least Squares} (IRLS) algorithm.
+
+\end{document}
